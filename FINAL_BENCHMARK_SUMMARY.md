@@ -59,6 +59,15 @@ All columns share the **exact same cached 80-epoch `CenterPoint-KITTI` detection
 | **`minADE` (m)** ↓ | — | `1.253` | `0.343` | **`0.299`** | `1.060` | `0.818` | `0.335` | `0.378` (`J1`) |
 | **`minFDE` (m)** ↓ | — | `2.062` | `0.472` | **`0.370`** | `1.799` | `1.321` | `0.492` | `0.550` (`J1`) |
 
+### Combined J3 (`v10`) — Dual-Checkpoint Merge + Differentiable 3D-IoU Overlap Refiner
+*(Attributed to the 2-checkpoint Combined J3 system in [ltom_j3_ghost_finetune.ipynb](file:///Users/aryanchauhan/Developer/Occlusion-Aware-3D-Vehicle/kaggle_ltom_bundle/ltom_j3_ghost_finetune.ipynb): `best_ltom_J3.pth` @ `0.25` + `j3_ghost_balanced.pth` @ `0.30` weighted `0.04×`, plus the `30–50m` differentiable rotated 3D-IoU track-history refiner.)*
+
+| Metric (`1,810` KITTI Val frames) | CenterPoint | MoDAR-MP3 | Original `J3` (`v8`) | Combined `J3` *(+History)* | **Combined `J3` `v10` *(+3D-IoU)*** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Missed Hidden Cars Recovered (`n=485`)** ↑ | `0` (`0.0%`) | `10.9%` | `0` (`0.0%`) | `59 / 485` (`12.2%`) | **`59 / 485` (`12.2%`)** |
+| **`Occ=2+ Car 3D AP@0.70`** ↑ | `38.85%` | `39.15%` | `39.63%` | `40.16%` | **`40.20%`** |
+| **`30–50m Car 3D AP@0.70`** ↑ | `57.29%` | **`57.61%`** | `56.16%` | `56.46%` | `56.50%` |
+
 ---
 
 ## 3. Diagnostic Evolution (`ltom.diagnose_ghosts` across `v5 → v8`)

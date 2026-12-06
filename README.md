@@ -48,6 +48,7 @@ An end-to-end differentiable 3D LiDAR perception & temporal tracking system that
 2. **`v6` (First Pure-Learned Recurrent Track-Query Transformer — Zero Ghost Rules):** Removed all hand-written ghost rules; introduced `40` persistent recurrent track slots + bidirectional `[NULL]` cross-attention. Jumped to **`69.89%` Overall / `42.06%` `Occ=2+` `3D AP@0.70`** (best strict `3D@0.70` score of the project) and `83.6%` post-occlusion re-emergence, **but** lacked explicit two-frame displacement innovation and suffered from an overloaded emission head (`0.063` median score, `3.3%` missed recall).
 3. **`v7` (+ Neural Kalman Position/Velocity Innovation & Decoupled `obj × unobs`):** Fixed recurrent BPTT, fed 9-D ego-compensated measurement innovation into `post_gru`, added learned `pos_gain` / `vel_gain`, and decoupled objectness (`p_obj`) from `[NULL]` occlusion gating (`p_unobs`). Cut `vel_MAE` by **72.5%** (`1.875 → 0.516 m/s`) & `minADE` by **59%** (`0.818 → 0.335 m`, beating `MoDAR-CV`), jumped missed-car recall **4.5×** (`3.3% → 15.0%`), and hit `94.7%` re-emergence — **but** 5:1 pos/neg objectness imbalance triggered `3,810` false ghosts (`3.2%` precision).
 4. **`v8` (+ LiDAR Free-Space Visibility, 6-Frame Slot History, Physics-Guided CTRA, & Visible-Priority NMS):** Pre-cached compact `(2, 24, 180)` polar LiDAR range images (`ltom/freespace.py`), fed 9-ray free-space violation/occlusion features into `trk_obj` / `trk_unobs` / `alive`, added a `6`-frame aligned history buffer + midpoint **CTRA** physics rollout, required 2-hit confirmation, and protected LiDAR boxes via Visible-Priority NMS. Result: **cut false ghosts by `74%` (`3,810 → 988`)**, raised precision **3×** (`3.2% → 10.0%`, **2.3× cleaner than `MoDAR-MP3`**), hit **`220×`** `unobs` gate separation (`0.926 vs 0.004`), reached **`96.9%` overall / `97.7%` post-occlusion ID continuity**, and beat `MoDAR-MP3` on Overall & `Occ=2+` 3D AP, `BEV@0.50 Occ=2+`, missed recall, and precision simultaneously.
+5. **`v10` (Combined J3 Dual-Checkpoint Merge + Track-History Differentiable Rotated 3D-IoU Overlap Refiner, [ltom_j3_ghost_finetune.ipynb](kaggle_ltom_bundle/ltom_j3_ghost_finetune.ipynb)):** Merges `best_ltom_J3.pth` (visible boxes `vs >= 0.05` + primary ghosts `gs >= 0.25`, BEV NMS `0.10`) with `j3_ghost_balanced.pth` (extra ghost boxes `es >= 0.30` deduplicated at `< 0.10` BEV IoU against protected boxes and scaled `0.04×`), then applies a lightweight 2-layer residual refiner on `30–50m` visible boxes using `target_box_head` hidden embeddings + ego-aligned track history (`along`, `across`, `history_mask`, `attn_vis_to_trk` match score) trained on `6,291` matched training boxes (`1,160` borderline `[0.55, 0.70)` boxes upweighted `3×`) with an exact differentiable rotated 3D-IoU loss (`paired_iou`) and `>= 0.70` regression guard. On KITTI Val, **Combined J3 (`v10`)** recovers **`59 / 485` (`12.2%`)** missed hidden cars (`60 / 485` pre-refiner vs. `0 / 485` Original J3, beating `MoDAR-MP3`'s `10.9%`), lifts **`Occ=2+` Car `3D AP@0.70` to `40.20%`** (`+1.05%` over `MoDAR-MP3`'s `39.15%`, `+1.35%` over CenterPoint's `38.85%`), and improves **`30–50m` Car `3D AP@0.70` from `56.16% → 56.50%`**.
 
 ---
 
@@ -94,6 +95,16 @@ All metrics below are directly measured on the identical cached CenterPoint dete
 | **`minFDE` (m)** ↓ | — | `2.062` | `0.472` | **`0.370`** | `1.799` | `1.321` | `0.492` | `0.550` (`J1`) |
 | **Model Params** | — | `0` | `0` | `315,325` | `500,696` | `899,693` | `977,798` | `992,356` / `1,005,193` |
 
+### Latest Combined J3 (`v10`) — Dual-Checkpoint Recovery + Differentiable 3D-IoU Box Refiner
+
+Evaluated on the same `1,810` KITTI Tracking Val frames (`485` detector-missed cars; [kaggle_ltom_bundle/ltom_j3_ghost_finetune.ipynb](kaggle_ltom_bundle/ltom_j3_ghost_finetune.ipynb)). *(Attributed strictly to the **Combined J3** 2-checkpoint system: `best_ltom_J3.pth` + `j3_ghost_balanced.pth` deduplicated into one per-frame prediction list, plus the `30–50m` differentiable 3D-IoU refiner.)*
+
+| Metric (KITTI Val Split) | CenterPoint | MoDAR-MP3 | Original `J3` (`v8`) | Combined `J3` *(+History Refiner)* | **Combined `J3` `v10` *(+3D-IoU Refiner)*** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Missed Hidden Cars Recovered (`n=485`)** ↑ | `0` (`0.0%`) | `10.9%` | `0` (`0.0%`) | `59 / 485` (`12.2%`) *(60 pre-refiner)* | **`59 / 485` (`12.2%`)** *(`+1.3%` vs MoDAR)* |
+| **Heavily Hidden `Car 3D AP@0.70 (Occ=2+)`** ↑ | `38.85%` | `39.15%` | `39.63%` | `40.16%` | **`40.20%`** *(`+1.05%` vs MoDAR)* |
+| **Mid-Range `Car 3D AP@0.70 (30–50m)`** ↑ | `57.29%` | **`57.61%`** | `56.16%` | `56.46%` | `56.50%` *(`+0.34%` vs Orig J3; `-1.11` vs MoDAR)* |
+
 ### Diagnostic Funnel & Continuity Evolution (`python -m ltom.diagnose_ghosts`)
 
 | Diagnostic Stage (`1,810` Val frames) | `v5` *(Heuristic)* | `v6` *(Recurrent)* | `v7` *(+Innovation)* | **`v8` *(+FreeSpace & CTRA)*** |
@@ -133,7 +144,7 @@ python -m ltom.visualize_demo \
 ## 6. Current Limitations & Active Areas of Improvement ("Still Improving")
 
 1. **Closing the `3.6 cm` Trajectory Edge vs. `MoDAR-MP3`:** `MoDAR-MP3` (`0.299 m` `minADE`, `0.420 m/s` `vel_MAE`) slightly outperforms `LTOM` (`0.335–0.378 m` `minADE`, `0.516–0.548 m/s` `vel_MAE`) because its `AB3DMOT` stage runs an 11-frame matrix Kalman smoother before `MultiPath`. Training `LTOMFormer` with longer trajectory loss warmups and tuned `vel_smooth_gate` schedules is actively closing this remaining gap.
-2. **Unifying `v6` Peak Strict `3D@0.70` (`42.06%`) & `v8` Precision/Tracking (`96.9%` / `0.100`):** Currently `v6` holds peak strict `3D@0.70` (`42.06%`) while `v8` holds peak continuity (`96.9%`), precision (`0.100`), and blind propagation (`46.6% @ 3m`). Balancing `w_traj` / `w_state` vs `vis_exist` QFL in one joint schedule (plus keeping `LTOM-J3` training past early `l_obj` convergence) is the next hyperparameter sweep.
+2. **Closing the Remaining `1.11`-pt `30–50m` Edge & Single-Model Distillation (`Combined J3 v10`):** `Combined J3 (v10)` already beats `MoDAR-MP3` on both hidden-car measures (`12.2%` vs `10.9%` missed recall, `40.20%` vs `39.15%` `Occ=2+ 3D AP@0.70`), while `MoDAR-MP3` retains a `1.11`-point lead at `30–50m` (`57.61%` vs `56.50%`). Distilling the 2-checkpoint `Combined J3` behavior (`best_ltom_J3` + `j3_ghost_balanced`) and the differentiable 3D-IoU refiner directly into one single-pass checkpoint — alongside balancing `v6`'s peak `42.06%` `Occ=2+` with `v8`'s `96.9%` continuity — is the next milestone.
 3. **Stage-3 Early 15-D Virtual-Point Fusion into CenterPoint:** [ltom/virtual_points.py](ltom/virtual_points.py) already implements full 15-channel virtual-point generation (`[x, y, z, 0, modality=1, score, one_hot_cls(3), lwh(3), vx, vy, is_ghost]`) and `expand_conv_input_weights` for `CenterPoint-KITTI`. Completing full Stage-3 sparse-backbone retraining on fused real+virtual LiDAR clouds is expected to yield an additional occlusion AP boost.
 4. **Cross-Dataset Scaling (nuScenes / Waymo):** Validating `LTOMFormer` on larger multi-sweep datasets beyond KITTI Tracking's 21 drives (`16` train / `5` val).
 
@@ -156,7 +167,7 @@ python -m ltom.visualize_demo \
 │   ├── virtual_points.py     # Stage-3 15-channel LiDAR + MoDAR virtual point fusion
 │   └── ghosts.py / token_builder.py / iou3d.py / live_plot.py / kitti_tracking.py / ...
 ├── kaggle_centerpoint_bundle/ # Stage 0 CenterPoint-KITTI 80-epoch Kaggle notebook
-├── kaggle_ltom_bundle/        # Stage 1 & 2 self-contained Kaggle LTOM notebook (Version 9)
+├── kaggle_ltom_bundle/        # Kaggle LTOM training/eval (v9) + Combined J3 v10 refiner (`ltom_j3_ghost_finetune.ipynb`)
 ├── tests/                     # 19 pytest unit/integration tests + end-to-end pipeline suite
 ├── assets/                    # Demo video (MP4 + inline GIF) + benchmark & ablation charts
 └── FINAL_BENCHMARK_SUMMARY.md # Condensed capstone & interview reference summary
