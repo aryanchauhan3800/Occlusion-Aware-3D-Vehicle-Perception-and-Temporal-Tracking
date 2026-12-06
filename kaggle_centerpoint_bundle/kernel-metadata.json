@@ -1,0 +1,17 @@
+{
+  "id": "kawa3800/centerpoint-kitti-training",
+  "title": "CenterPoint KITTI Training",
+  "code_file": "centerpoint_kitti_kaggle.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "garymk/kitti-3d-object-detection-dataset"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

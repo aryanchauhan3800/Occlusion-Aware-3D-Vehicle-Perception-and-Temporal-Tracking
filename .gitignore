@@ -1,0 +1,31 @@
+# OS & Editor
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python / Pytest caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Cloned upstream CenterPoint-KITTI repo (re-cloned & patched in Colab/Kaggle notebooks)
+CenterPoint-KITTI/
+
+# Large model checkpoints, cached LiDAR/detection archives, & local demo outputs
+*.pth
+*.pt
+*.ckpt
+*.npz
+*.npy
+*.bin
+ltom_cache/
+ltom_ckpts/
+demo_out/

@@ -1,0 +1,17 @@
+{
+  "id": "kawa3800/ltom-kitti-tracking-training-eval",
+  "title": "LTOM KITTI Tracking Training & Eval",
+  "code_file": "ltom_kitti_tracking_kaggle.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "leducnhuan/kitti-tracking"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
