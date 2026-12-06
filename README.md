@@ -4,6 +4,12 @@
 
 An end-to-end differentiable 3D LiDAR perception & temporal tracking system that solves single-frame occlusion blindness in **CenterPoint** *(CVPR 2021)* and replaces the brittle, hand-engineered two-stage tracking + forecasting pipeline in **MoDAR** *(CVPR 2023)* with a unified **`<1M`-parameter Recurrent Track-Query Transformer (`LTOMFormer`)** — featuring exact OXTS ego-pose alignment, neural Kalman measurement innovation, 6-frame history smoothing, physics-guided CTRA kinematics, and polar LiDAR free-space visibility checks.
 
+### Live Demo — Real-Time Occlusion Recovery (Camera 3D + LiDAR BEV)
+
+[![LTOMFormer Occlusion Recovery Demo — Click for Full-Res MP4](assets/ltom_occlusion_demo.gif)](assets/ltom_occlusion_demo.mp4)
+
+*Left: RGB Camera 3D boxes · Right: LiDAR BEV — **Green Dashed** = occluded GT missed by CenterPoint, **Blue Dotted** = CenterPoint, **Cyan** = LTOM visible + trajectory, **Orange** = LTOM recovered `[GHOST]` + Track ID. [Watch/Download Full-Resolution MP4 (2.3 MB)](assets/ltom_occlusion_demo.mp4).*
+
 ![LTOMFormer vs CenterPoint and MoDAR Benchmarks](assets/benchmark_comparison.png)
 
 ---
@@ -118,9 +124,9 @@ python -m ltom.visualize_demo \
 ```
 
 ### Watch the Occlusion Recovery Demo
-- **[Watch BEV + Camera 3D Occlusion Recovery Demo (`assets/ltom_occlusion_demo.mp4`, 2.3 MB)](assets/ltom_occlusion_demo.mp4)** — side-by-side RGB camera 3D bounding boxes + LiDAR BEV showing CenterPoint dropping occluded vehicles while `LTOMFormer` maintains persistent tracks and recovers missed cars in real time.
+[![LTOMFormer Occlusion Recovery Demo](assets/ltom_occlusion_demo.gif)](assets/ltom_occlusion_demo.mp4)
 
-*(Tip: on GitHub.com, you can also drag-and-drop `assets/ltom_occlusion_demo.mp4` into the README editor if you want GitHub's native auto-playing CDN video player inline.)*
+- **[Download / Watch Full-Resolution MP4 (`assets/ltom_occlusion_demo.mp4`, 2.3 MB)](assets/ltom_occlusion_demo.mp4)** — side-by-side RGB camera 3D bounding boxes + LiDAR BEV showing CenterPoint dropping occluded vehicles while `LTOMFormer` maintains persistent tracks and recovers missed cars in real time.
 
 ---
 
@@ -152,7 +158,7 @@ python -m ltom.visualize_demo \
 ├── kaggle_centerpoint_bundle/ # Stage 0 CenterPoint-KITTI 80-epoch Kaggle notebook
 ├── kaggle_ltom_bundle/        # Stage 1 & 2 self-contained Kaggle LTOM notebook (Version 9)
 ├── tests/                     # 19 pytest unit/integration tests + end-to-end pipeline suite
-├── assets/                    # Demo video (MP4) + benchmark & ablation charts
+├── assets/                    # Demo video (MP4 + inline GIF) + benchmark & ablation charts
 └── FINAL_BENCHMARK_SUMMARY.md # Condensed capstone & interview reference summary
 ```
 
