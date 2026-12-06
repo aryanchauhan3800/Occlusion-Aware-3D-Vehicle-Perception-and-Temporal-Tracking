@@ -117,7 +117,10 @@ python -m ltom.visualize_demo \
   --clip_frames 60 --out_dir /kaggle/working/demo_out --hf_upload
 ```
 
-*(Pre-rendered `.mp4` clips & keyframes uploaded from Kaggle are stored under `demo_out/` on Hugging Face `aryan3800/centerpoint-kitti-checkpoints-clean`; drop any downloaded `.mp4` / keyframe `.png` into `assets/` to showcase inline.)*
+### Watch the Occlusion Recovery Demo
+- **[Watch BEV + Camera 3D Occlusion Recovery Demo (`assets/ltom_occlusion_demo.mp4`, 2.3 MB)](assets/ltom_occlusion_demo.mp4)** — side-by-side RGB camera 3D bounding boxes + LiDAR BEV showing CenterPoint dropping occluded vehicles while `LTOMFormer` maintains persistent tracks and recovers missed cars in real time.
+
+*(Tip: on GitHub.com, you can also drag-and-drop `assets/ltom_occlusion_demo.mp4` into the README editor if you want GitHub's native auto-playing CDN video player inline.)*
 
 ---
 
@@ -149,7 +152,7 @@ python -m ltom.visualize_demo \
 ├── kaggle_centerpoint_bundle/ # Stage 0 CenterPoint-KITTI 80-epoch Kaggle notebook
 ├── kaggle_ltom_bundle/        # Stage 1 & 2 self-contained Kaggle LTOM notebook (Version 9)
 ├── tests/                     # 19 pytest unit/integration tests + end-to-end pipeline suite
-├── assets/                    # Publication benchmark & ablation progression charts
+├── assets/                    # Demo video (MP4) + benchmark & ablation charts
 └── FINAL_BENCHMARK_SUMMARY.md # Condensed capstone & interview reference summary
 ```
 
